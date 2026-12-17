@@ -1,0 +1,8 @@
+.superpowers/
+out/
+gen/
+obj/
+__pycache__/
+tests/data/
+dist/
+tools/.private_patterns
