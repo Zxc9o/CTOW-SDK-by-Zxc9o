@@ -1,0 +1,25 @@
+[b]HunterX 0.2.5 - now runs on the COTW SDK[/b]
+
+[b]Requirement change:[/b] HunterX now needs the [b]COTW SDK by Zxc9o[/b] instead of TheHunterSDK.
+
+[b]Moving over from the old version[/b]
+[list=1]
+[*]Install the COTW SDK (Nexus; source: [url=https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o]GitHub[/url]).
+[*]Extract the HunterX zip into the game folder (it holds [b]cotwsdk_mods\hunterx[/b]).
+[*]Optional: copy [b]mods\hunterx\configs[/b] into [b]cotwsdk_mods\hunterx\[/b] to keep your saved settings.
+[*]Delete the old [b]mods\hunterx[/b] folder.
+[/list]
+Keys: F10/F9. You can now change them in HunterX itself: Settings, click the key, press the new one.
+
+[b]Added[/b]
+[list]
+[*]Fur names: the Animals page shows the fur of rare and very rare animals (for example "Whitetail Deer · Melanistic").
+[*]"Rare fur" switch on the Animals page: shows only rare and very rare animals.
+[*]Change HunterX's keys in Settings (no other tool needed).
+[/list]
+[b]Changed[/b]
+[list]
+[*]Runs on the COTW SDK. TheHunterSDK is no longer needed.
+[*]The ammo guide reads ammo classes straight from the game's files (or from TheHunterSDK while it is running, which includes ammo mods).
+[/list]
+The old TheHunterSDK version (0.1.52) stays available under Old files.
