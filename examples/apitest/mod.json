@@ -1,0 +1,8 @@
+{
+  "id": "apitest",
+  "name": "API test (COTW SDK example)",
+  "version": "1.0.0",
+  "author": "Zxc9o",
+  "dll": "apitest.dll",
+  "api": 1
+}
