@@ -1,5 +1,5 @@
 // Example COTW SDK mod: F8 opens a small window with a button that shows a toast.
-// Build: examples/build_examples.sh (mingw-w64) or examples/CMakeLists.txt (Visual Studio)
+// Build: see docs/MODDING.md, "Building" (mingw-w64 or Visual Studio)
 #include <windows.h>
 #include <atomic>
 #include "cotwsdk.h"
