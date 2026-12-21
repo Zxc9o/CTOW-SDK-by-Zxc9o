@@ -44,11 +44,13 @@ PY
 mkdir "$T/dk" && unzip -q "dist/COTW_SDK_DevKit_$V.zip" -d "$T/dk"
 DK="$T/dk/COTW_SDK_DevKit_$V"
 for f in include/cotwsdk.h third_party/imgui/imgui.h third_party/imgui/LICENSE.txt examples/hello/hello.cpp \
-         examples/apitest/apitest.cpp examples/CMakeLists.txt examples/build_examples.sh docs/MODDING.md LICENSE \
+         examples/apitest/apitest.cpp examples/CMakeLists.txt docs/MODDING.md LICENSE \
          README.md CHANGELOG.md THIRD_PARTY_NOTICES.txt; do has "$DK/$f"; done
 grep -q "Dear ImGui" "$DK/THIRD_PARTY_NOTICES.txt" || fail "DevKit notices"
 grep -qE "MinHook|miniz" "$DK/THIRD_PARTY_NOTICES.txt" && fail "DevKit notices list code that isn't in it"
-(cd "$DK" && sh examples/build_examples.sh >/dev/null) || fail "DevKit mingw build"
+unzip -Z1 "dist/COTW_SDK_DevKit_$V.zip" | grep -iqE '\.(sh|bat|cmd|ps1|exe|dll|zip|7z|rar)$' && fail "DevKit has scripts/binaries/archives (Nexus quarantines those)"
+cp examples/build_examples.sh "$T/build_examples.sh"   # the repo script, run on the DevKit tree
+(cd "$DK" && mkdir -p examples && cp "$T/build_examples.sh" examples/ && sh examples/build_examples.sh >/dev/null) || fail "DevKit mingw build"
 has "$DK/out/mods/hello/hello.dll"; has "$DK/out/mods/apitest/apitest.dll"
 cat > "$T/mingw.cmake" <<'EOF'
 set(CMAKE_SYSTEM_NAME Windows)
@@ -73,7 +75,7 @@ PY
 # HunterX
 HZ=$(ls dist/HunterX-*-COTW.zip)
 mkdir "$T/hx" && unzip -q "$HZ" -d "$T/hx"
-for f in hunterx_cotw.dll mod.json README.txt THIRD_PARTY_NOTICES.txt hx_assets/icons.ttf hx_assets/photo.rgba; do has "$T/hx/cotwsdk_mods/hunterx/$f"; done
+for f in hunterx_cotw.dll mod.json README.txt THIRD_PARTY_NOTICES.txt hx_assets/icons.ttf hx_assets/photo.rgba hx_assets/noto_sans_sc.ttf hx_assets/noto_sans_sc_500.ttf hx_assets/noto_sans_sc_OFL.txt; do has "$T/hx/cotwsdk_mods/hunterx/$f"; done
 HV=$(echo "$HZ" | sed 's/.*HunterX-\(.*\)-COTW.zip/\1/')
 grep -q "\"version\": \"$HV\"" "$T/hx/cotwsdk_mods/hunterx/mod.json" || fail "mod.json version != $HV"
 grep -q "\"dll\": \"hunterx_cotw.dll\"" "$T/hx/cotwsdk_mods/hunterx/mod.json" || fail "mod.json dll"
@@ -81,6 +83,7 @@ grep -q "v$HV" "$T/hx/cotwsdk_mods/hunterx/README.txt" && grep -q "COTW SDK by Z
 grep -q '@[A-Z]*@' "$T/hx/cotwsdk_mods/hunterx/README.txt" && fail "README placeholder left"
 [ -e "$T/hx/cotwsdk_mods/hunterx/configs" ] && fail "HunterX zip has configs"
 grep -q QuasarUI "$T/hx/cotwsdk_mods/hunterx/THIRD_PARTY_NOTICES.txt" || fail "HunterX notices: TheHunterSDK header license"
+grep -q "Noto Sans SC" "$T/hx/cotwsdk_mods/hunterx/THIRD_PARTY_NOTICES.txt" || fail "HunterX notices: Noto Sans SC"
 [ "$(ls "$T/hx")" = cotwsdk_mods ] || fail "HunterX zip top folder must be cotwsdk_mods"
 strings -el "$T/hx/cotwsdk_mods/hunterx/hunterx_cotw.dll" | grep -q "$HV" || strings "$T/hx/cotwsdk_mods/hunterx/hunterx_cotw.dll" | grep -q "$HV" || fail "dll version"
 

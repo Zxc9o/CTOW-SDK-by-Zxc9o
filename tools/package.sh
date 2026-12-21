@@ -29,6 +29,7 @@ z sdk "COTW_SDK_$V.zip"
 # ---- DevKit ----
 D=$S/devkit/COTW_SDK_DevKit_$V; mkdir -p "$D/third_party/imgui" "$D/docs"
 cp -r include examples "$D/"
+rm -f "$D/examples/build_examples.sh"   # Nexus quarantines archives with scripts in them
 for f in imgui.cpp imgui.h imgui_draw.cpp imgui_tables.cpp imgui_widgets.cpp imgui_internal.h imconfig.h \
          imstb_rectpack.h imstb_textedit.h imstb_truetype.h LICENSE.txt; do cp third_party/imgui/$f "$D/third_party/imgui/"; done
 cp docs/MODDING.md "$D/docs/"
@@ -48,6 +49,14 @@ sed -i "s/@HV@/$HV/g; s/@V@/$V/g" "$H/README.txt"
 # ---- public source ----
 git archive --format=tar HEAD | tar -x -C "$S" --one-top-level=src_tmp
 rm -rf "$S/src_tmp/docs/superpowers" "$S/src_tmp/docs/2026-12-15-hunterx-sdk-design.md"
+# third-party code: only what the build uses, plus each library's license (full upstream copies stay out of the source)
+( cd "$S/src_tmp/third_party/imgui" && keep=" ./imgui.cpp ./imgui.h ./imgui_draw.cpp ./imgui_tables.cpp ./imgui_widgets.cpp \
+    ./imgui_internal.h ./imgui_demo.cpp ./imconfig.h ./imstb_rectpack.h ./imstb_textedit.h ./imstb_truetype.h ./LICENSE.txt \
+    ./backends/imgui_impl_dx11.cpp ./backends/imgui_impl_dx11.h ./backends/imgui_impl_win32.cpp ./backends/imgui_impl_win32.h "
+  find . -type f | while read -r f; do case "$keep" in *" $f "*) ;; *) rm -f "$f" ;; esac; done
+  find . -type d -empty -delete )
+( cd "$S/src_tmp/third_party/minhook" && find . -type f ! -path './include/*' ! -path './src/*' ! -name 'LICENSE.txt' ! -name 'AUTHORS.txt' -delete
+  find . -type d -empty -delete )
 mv "$S/src_tmp" "$S/cotwsdk-$V"
 (cd "$S" && zip -qrX "../cotwsdk-$V-source.zip" "cotwsdk-$V")
 
