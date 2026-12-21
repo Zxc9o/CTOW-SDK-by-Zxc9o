@@ -111,7 +111,13 @@ files in the game folder win, as in the game. Paths are archive paths: no leadin
 your own thread. `adf_number(adf, size, "a.b[2].c", &out)` and `adf_count` read values from ADF files.
 
 ## Building
-- **mingw-w64** (Linux, WSL or MSYS2): `sh examples/build_examples.sh` → `out/mods/<id>/`.
+- **mingw-w64** (Linux, WSL or MSYS2), from the DevKit folder (`hello` here, same for `apitest`):
+  ```
+  x86_64-w64-mingw32-g++ -std=c++17 -O2 -DNDEBUG -shared -o hello.dll examples/hello/hello.cpp \
+    third_party/imgui/imgui.cpp third_party/imgui/imgui_draw.cpp third_party/imgui/imgui_tables.cpp \
+    third_party/imgui/imgui_widgets.cpp -Iinclude -Ithird_party/imgui -static -static-libgcc -static-libstdc++ -s
+  ```
+  The GitHub source also has `examples/build_examples.sh`, which builds both into `out/mods/<id>/`.
 - **Visual Studio 2019+ (x64)**: `cmake -S examples -B build -A x64` then `cmake --build build --config Release` →
   `build/<id>/`. Build Release (a Debug build turns on ImGui asserts inside the game). The SDK itself is built with
   mingw-w64; MSVC-built mods compile, but have not been tried in game yet: please report how it goes.
