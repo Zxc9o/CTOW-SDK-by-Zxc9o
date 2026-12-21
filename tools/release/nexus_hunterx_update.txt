@@ -1,25 +1,14 @@
-[b]HunterX 0.2.5 - now runs on the COTW SDK[/b]
-
-[b]Requirement change:[/b] HunterX now needs the [b]COTW SDK by Zxc9o[/b] instead of TheHunterSDK.
-
-[b]Moving over from the old version[/b]
-[list=1]
-[*]Install the COTW SDK (Nexus; source: [url=https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o]GitHub[/url]).
-[*]Extract the HunterX zip into the game folder (it holds [b]cotwsdk_mods\hunterx[/b]).
-[*]Optional: copy [b]mods\hunterx\configs[/b] into [b]cotwsdk_mods\hunterx\[/b] to keep your saved settings.
-[*]Delete the old [b]mods\hunterx[/b] folder.
-[/list]
-Keys: F10/F9. You can now change them in HunterX itself: Settings, click the key, press the new one.
+[b]HunterX 0.2.8 - outline settings, dead animals and Chinese[/b]
 
 [b]Added[/b]
 [list]
-[*]Fur names: the Animals page shows the fur of rare and very rare animals (for example "Whitetail Deer · Melanistic").
-[*]"Rare fur" switch on the Animals page: shows only rare and very rare animals.
-[*]Change HunterX's keys in Settings (no other tool needed).
+[*][b]Outline settings[/b]: the gear button on the Animals bar opens them: outline colour, glow strength, labels on/off.
+[*][b]Dead animals[/b]: animals you shot that are lying on the ground get their own outline colour, so you can find them.
+[*][b]Chinese (简体中文)[/b]: Settings > Language. Animal and ammo names stay English for now. 现在支持简体中文：设置 > 语言。
 [/list]
-[b]Changed[/b]
+[b]Fixed[/b]
 [list]
-[*]Runs on the COTW SDK. TheHunterSDK is no longer needed.
-[*]The ammo guide reads ammo classes straight from the game's files (or from TheHunterSDK while it is running, which includes ammo mods).
+[*]Outline could switch itself off while the reserve was still loading ("Outline is not available").
+[*]Unlimited Ammo on the double-barrel: showed 2 shells but wouldn't fire or reload (fixed in COTW SDK 0.9.1).
 [/list]
-The old TheHunterSDK version (0.1.52) stays available under Old files.
+Update: install COTW SDK 0.9.1 first, then replace the cotwsdk_mods\hunterx folder with the one from this download (your settings and keys are kept if you only overwrite the files).

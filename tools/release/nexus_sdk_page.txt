@@ -1,6 +1,9 @@
 [size=5][b]COTW SDK by Zxc9o[/b][/size]
 A mod loader and modding API for theHunter: Call of the Wild. Mods made for it are C/C++ DLLs that get a shared in-game overlay and ready-made game functions.
 
+[center][url=https://discord.gg/Y2XetJCvpV][img]https://raw.githubusercontent.com/Zxc9o/CTOW-SDK-by-Zxc9o/main/media/discord_banner.jpg[/img][/url]
+Join the Zxc9o Labs Discord for help, bug reports and update news.[/center]
+
 [size=4][b]For players[/b][/size]
 You only need this if a mod you use asks for it (for example [url=https://www.nexusmods.com/thehuntercallofthewild/mods/1288][b]HunterX[/b][/url]).
 [list=1]
@@ -32,7 +35,7 @@ Download the [b]DevKit[/b] (optional file): the API header, Dear ImGui 1.93.1, t
 The API is plain C and only ever grows: mods built for 0.9.0 keep working on later versions.
 
 [size=4][b]Source and license[/b][/size]
-Source on GitHub: [url=https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o]https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o[/url] MIT license: you may use it in your own mods, change it and share it, as long as the copyright notice stays.
+Source on GitHub: [url=https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o]https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o[/url]. MIT license: you may use it in your own mods, change it and share it, as long as the copyright notice stays.
 Uses Dear ImGui (MIT), MinHook (BSD-2) and miniz (MIT).
 
 [b]Permissions:[/b] MIT, see above. Made by Zxc9o, with most of the code written with AI (Claude).

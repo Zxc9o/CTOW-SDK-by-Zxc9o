@@ -4,6 +4,8 @@ HunterX uses these third-party works:
   (the copy in the COTW SDK DevKit, compiled into hunterx_cotw.dll)
 - Oswald font (Vernon Adams, Kalapi Gajjar, Cyreal) - SIL Open Font License 1.1 - https://fonts.google.com/specimen/Oswald
 - Roboto Condensed font (Christian Robertson) - SIL Open Font License 1.1 - https://fonts.google.com/specimen/Roboto+Condensed
+- Noto Sans SC font (Google, Adobe) - SIL Open Font License 1.1 - https://fonts.google.com/noto/specimen/Noto+Sans+SC
+  (hx_assets/noto_sans_sc*.ttf, only the characters the Chinese menu uses; license: hx_assets/noto_sans_sc_OFL.txt)
 - Tabler Icons (Paweł Kuna) - MIT License - https://tabler.io/icons  (hx_assets/icons.ttf)
 
 The SIL Open Font License 1.1 is at https://openfontlicense.org
