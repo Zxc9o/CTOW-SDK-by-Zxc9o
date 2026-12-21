@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+- Fixed: Unlimited Ammo on a double-barrel (and other guns that track loaded barrels): after a few shots the gun
+  showed 2 shells but would not fire or reload. Now every shot works as normal and you reload, but the shells never
+  leave your inventory, and a reload always fills the gun. The API is unchanged.
+
 ## 0.9.0 (first release)
 - Loader (`winmm.dll`) that loads C/C++ mods from `cotwsdk_mods`, with a shared Dear ImGui 1.93.1 overlay, hotkeys,
   input capture, toasts, byte-pattern scan and hooks (MinHook).
