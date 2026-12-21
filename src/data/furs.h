@@ -1,7 +1,7 @@
 #pragma once
 // Fur variations from the game's animal type data (global/global_animal_types.blo, RTPC).
 // An animal's fur code (record +0x1B4) is the index (property 0x73ead679) of a SAnimalTypeVisualVariation under the
-// CAnimalType whose name (property 0xd31ab684) is the species name (confirmed in game, Phase 4b Task 1).
+// CAnimalType whose name (property 0xd31ab684) is the species name (confirmed in game).
 #include <cstddef>
 #include <cstdint>
 #include <map>
