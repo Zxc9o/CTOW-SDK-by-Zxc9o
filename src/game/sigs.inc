@@ -40,3 +40,7 @@ HX_SIG(BreathDurationScaleSet, FN, "48 8B 05 ?? ?? ?? ?? 4C 8B C1 48 8B 40 60 48
 HX_SIG(BreathOutGainSet, FN, "48 8B 05 ?? ?? ?? ?? 4C 8B C1 48 8B 40 60 48 85 C0 74 ?? 48 8B 80 70 01 00 00 48 85 C0 74 ?? 48 8B 90 D0 2A 00 00 48 85 D2 74 ?? 48 8B 4A 10 48 85 C9 74 ?? 41 8B 40 10 89 81 EC 24 00 00 C3", 0, 0, 0xaf7a40)
 HX_SIG(DogSetActive, FN, "48 8B C4 57 41 56 41 57 48 81 EC B0 00 00 00 48 C7 44 24 40 FE FF FF FF 48 89 58 10 48 89 68 18 48 89 70 20 0F 29 70 D8 0F 29 78 C8 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 80 00 00 00 0F B6 EA 48 8B F9", 0, 0, 0x91f5e0)
 HX_SIG(DogSystemReady, FN, "40 53 48 83 EC 20 80 B9 18 02 00 00 00 48 8B D9 75 ?? C6 81 78 01 00 00 01 48 83 C4 20 5B C3 80 B9 90 03 00 00 00 74 ?? 33 C0 48 89 7C 24 30 38 81 18 02 00 00 48 8D B9 F0 01 00 00", 0, 0, 0x90a770)
+// Unlimited ammo on a double-barrel (0.9.1): the weapon's "use ammo" (virtual, called per shot) and the inventory
+// "remove item" it calls (0x7927aa). See game_api.cpp.
+HX_SIG(WeaponConsumeAmmo, FN, "48 89 5C 24 08 57 48 83 EC 20 8B FA 48 8B D9 E8 ?? ?? ?? ?? 84 C0 0F 85 ?? ?? ?? ?? 38 83 70 01 00 00", 0, 0, 0x792740)
+HX_SIG(InventoryRemoveItem, FN, "8B C1 44 8B C2 48 8B 0D ?? ?? ?? ?? 8B D0 48 83 C1 28 E9", 0, 0, 0x766530)

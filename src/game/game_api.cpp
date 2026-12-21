@@ -1,4 +1,4 @@
-// COTW SDK game API (Phase 2a). Facts confirmed by disassembly of theHunterCotW_F.exe build 3413561
+// COTW SDK game API. Facts confirmed by disassembly of theHunterCotW_F.exe build 3413561
 // (tools/sigtools.py disas); see the comment above each part.
 #include "game/game_api.h"
 #include "core/hash.h"
@@ -13,6 +13,7 @@
 #include "core/log.h"
 #include "game/game_thread.h"
 #include "game/resolve.h"
+#include "MinHook.h"
 
 namespace {
 
@@ -189,6 +190,44 @@ int set_mult(int k, int on) {
 // ---------- unlimited ammo: the game's own setter (leaf "mov [rcx+0x1AF8],dl; ret", used by ply.unlimitedammo) ----------
 typedef void (*AmmoLeafFn)(void*, uint8_t);
 HxSwitch g_ammo;
+
+// The flag alone breaks the double-barrel: "use ammo" (0x792740) returns at once, so the count stays 2/2 while the
+// barrels empty (won't fire or reload). So each "use ammo" runs with the flag off and its inventory removal (0x766530
+// from 0x7927aa) is skipped; the flag stays on otherwise, so a reload always fills the gun.
+typedef void (*ConsumeAmmoFn)(void*, int);
+typedef uint64_t (*RemoveItemFn)(uint32_t, int);
+ConsumeAmmoFn o_consume = nullptr;
+RemoveItemFn o_remove = nullptr;
+thread_local int t_in_consume = 0;
+void hk_consume(void* weapon, int n) {
+    uintptr_t ch = g_ammo.applied ? player_char() : 0;
+    bool flip = ch && rdv<uint8_t>(ch + 0x1AF8) != 0;
+    if (flip) *(volatile uint8_t*)(ch + 0x1AF8) = 0;
+    t_in_consume++;
+    o_consume(weapon, n);
+    t_in_consume--;
+    if (flip) *(volatile uint8_t*)(ch + 0x1AF8) = 1;
+}
+uint64_t hk_remove(uint32_t item, int n) {
+    if (t_in_consume && g_ammo.applied) return 0;  // a shot while unlimited ammo is on: the inventory keeps it
+    return o_remove(item, n);
+}
+// Installed the first time a mod turns unlimited ammo on (the SDK hooks nothing no mod asked for).
+// 0 not tried, 1 hooked, -1 failed: unlimited ammo then works as in 0.9.0 (the flag alone).
+std::atomic<int> g_ammo_hooks{0};
+void ammo_hooks_install() {
+    int z = 0;
+    if (!g_ammo_hooks.compare_exchange_strong(z, -1)) return;
+    void* c = hx_game_addr(SIG_WeaponConsumeAmmo);
+    void* r = hx_game_addr(SIG_InventoryRemoveItem);
+    MH_STATUS s = c && r ? MH_CreateHook(r, (void*)&hk_remove, (void**)&o_remove) : MH_ERROR_FUNCTION_NOT_FOUND;
+    if (s == MH_OK) s = MH_CreateHook(c, (void*)&hk_consume, (void**)&o_consume);
+    if (s == MH_OK) s = MH_EnableHook(r);
+    if (s == MH_OK) s = MH_EnableHook(c);
+    if (s != MH_OK) { if (r) { MH_DisableHook(r); MH_RemoveHook(r); } if (c) MH_RemoveHook(c); }
+    else g_ammo_hooks = 1;
+    hx_log("COTWSDK: unlimited ammo per shot (double-barrel fix) -> %s", s == MH_OK ? "ok" : MH_StatusToString(s));
+}
 
 // ---------- infinite breath ----------
 // The heart rate / breath update (0x6e6b00 in build 3413561) raises the heart rate while the breath is held, by
@@ -577,6 +616,7 @@ void hx_api_game_tick() {
 int hx_api_player_set_unlimited_ammo(int on) {
     NEED_SIG(SIG_UnlimitedAmmoLeaf);
     if (on) NEED_RESERVE();
+    if (on) ammo_hooks_install();
     g_ammo.want = on != 0;
     return COTW_OK;
 }
