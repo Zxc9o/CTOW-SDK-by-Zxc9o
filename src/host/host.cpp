@@ -306,6 +306,13 @@ static void fill_host(const std::string& build) {
     g_host.dog_add_xp = hx_api_dog_add_xp;
     g_host.dog_send_home = hx_api_dog_send_home;
     g_host.dog_bring_out = hx_api_dog_bring_out;
+    g_host.camera_get_view = hx_api_camera_get_view;
+    g_host.world_to_screen = hx_api_world_to_screen;
+    g_host.weapon_get = hx_api_weapon_get;
+    g_host.shot_at = hx_api_shot_at;
+    g_host.shot_path = hx_api_shot_path;
+    g_host.shot_to_screen = hx_api_shot_to_screen;
+    g_host.equipment_name = hx_api_equipment_name;
     g_host.remove_hotkey = h_remove_hotkey;
     g_host.on_reserve_loaded = h_on_reserve_loaded;
     g_host.data_read = h_data_read;
