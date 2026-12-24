@@ -47,6 +47,55 @@ typedef struct CotwAnimal {
 } CotwAnimal;
 typedef int (*CotwAnimalFn)(const CotwAnimal* animal, void* user); /* return 0 to stop */
 
+/* The game camera as it is this frame (added in 0.10.0). Directions are unit vectors in the world (y up).
+   vfov / hfov are the full vertical / horizontal field of view in radians, scope zoom included: a scope at 8x
+   makes them about 8 times narrower than the normal view. screen_w / screen_h: the game window's size in pixels,
+   the space world_to_screen answers in. */
+typedef struct CotwCameraView {
+    CotwVec3 pos, forward, right, up;
+    float vfov, hfov;
+    uint32_t screen_w, screen_h;
+    uint32_t reserved[4]; /* 0 */
+} CotwCameraView;
+
+/* The gun in your hands (weapon_get, added in 0.10.0). Ids are the game's item hashes: equipment_name turns them into
+   "equipment_weapon_...". The shot_ functions take this struct, so a mod can also change a value (another zero, another
+   ammo) and see what the bullet would do. */
+typedef struct CotwWeapon {
+    uint32_t weapon_id;     /* 0 = no gun or bow in your hands: everything else is 0 */
+    uint32_t ammo_id;       /* 0 = nothing loaded: no bullet values */
+    uint32_t scope_id;      /* 0 = no scope */
+    int32_t aiming;         /* 0 no, 1 aiming, 2 aiming through the scope */
+    float zero_distance;    /* metres, 0 = this weapon has no zero */
+    int32_t zero_index;     /* which of the weapon's zero settings is used */
+    int32_t zero_count;     /* how many it has (the player may not have unlocked them all) */
+    float zero_pitch, zero_yaw; /* what that zero does to the shot, degrees: + up, + right */
+    float zoom;             /* how much bigger things look than without aiming (more than the number printed on the
+                               scope), 1 = not zoomed, 0 = not known yet */
+    float zoom_levels[5];   /* the scope's zoom steps as the game stores them, 0 = unused (new, not confirmed
+                               in the game yet) */
+    float muzzle_speed;     /* m/s */
+    float energy;           /* J, weapon + ammo */
+    float mass, diameter, drag; /* kg, m, drag coefficient */
+    float gravity, air_density; /* m/s2, kg/m3 */
+    float max_range;        /* metres, the bullet is removed after that */
+    int32_t projectiles;    /* per shot, more than 1 for shot shells */
+    CotwVec3 fire_pos;      /* where the bullet starts */
+    CotwVec3 aim_point;     /* the world point the gun is aimed at */
+    uint32_t reserved[8];   /* 0 */
+} CotwWeapon;
+
+/* A bullet on its way (added in 0.10.0). drop and drift are measured from the straight line of aim. */
+typedef struct CotwShotPoint {
+    CotwVec3 pos, velocity;
+    float distance;         /* metres along the line of aim */
+    float drop;             /* metres below the line of aim (negative = above it) */
+    float drift;            /* metres to the right of it */
+    float time;             /* seconds after the shot */
+    float speed, energy;    /* m/s, J */
+    uint32_t reserved[4];   /* 0 */
+} CotwShotPoint;
+
 typedef struct CotwDog {
     uint32_t id;        /* dog id (1..) */
     int32_t active;     /* 1 = the dog you have out / picked at the kennel */
@@ -216,6 +265,32 @@ typedef struct CotwHost {
        whose DLC is missing it sends the current dog home instead: the log says what happened, and dog_list shows
        which dog is active afterwards. */
     int (*dog_bring_out)(uint32_t id);
+
+    /* ---- added in 0.10.0: camera / aiming (read only) ---- */
+    /* The camera this frame: position, directions, field of view (scope zoom included) and window size.
+       COTW_ERR_NOT_IN_RESERVE outside a reserve. Any thread; values are from the last rendered frame. */
+    int (*camera_get_view)(CotwCameraView* out);
+    /* World point to game-window pixels (0,0 = top left; can be outside the window). COTW_ERR_UNAVAILABLE when the
+       point is behind the camera. Same frame as camera_get_view: call both in one draw callback. */
+    int (*world_to_screen)(const CotwVec3* world, float* x, float* y);
+
+    /* ---- added in 0.10.0: weapon and ballistics (read only) ---- */
+    /* The gun in your hands with its ammo, scope, zero and zoom. Any thread; updated every game tick (on the game
+       thread: read fresh). The very first
+       call only starts the updates and returns COTW_ERR_UNAVAILABLE: ask again next frame. */
+    int (*weapon_get)(CotwWeapon* out);
+    /* Where the bullet is `distance` metres out, with the game's own flight model (drag, gravity, zero; no wind and no
+       random spread). from / dir: where the shot starts and the direction of aim; both null = the gun as it is pointed
+       now. COTW_ERR_UNAVAILABLE: no ammo values, or the bullet never gets that far. */
+    int (*shot_at)(const CotwWeapon* w, const CotwVec3* from, const CotwVec3* dir, float distance, CotwShotPoint* out);
+    /* The whole flight, one point every 1/30 s (the game's own step) starting at the muzzle. *count = points written. */
+    int (*shot_path)(const CotwWeapon* w, const CotwVec3* from, const CotwVec3* dir, CotwShotPoint* out, int max, int* count);
+    /* For drop marks on a reticle: the pixel where the bullet hits when something `distance` metres away is in the
+       middle of the screen. Scope zoom is included. Call it from a draw callback. */
+    int (*shot_to_screen)(const CotwWeapon* w, float distance, float* x, float* y);
+    /* The game's name of an item id, like "equipment_weapon_ba_rifle_243". The first call reads a
+       game file: make it from your own thread (any id, even 0). COTW_ERR_UNAVAILABLE: unknown id. */
+    int (*equipment_name)(uint32_t id, char* name, uint32_t cap);
 } CotwHost;
 #pragma pack(pop)
 
