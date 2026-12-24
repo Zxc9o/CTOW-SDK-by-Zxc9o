@@ -1,0 +1,8 @@
+{
+  "id": "aimtest",
+  "name": "Aim test (COTW SDK camera API)",
+  "version": "1.0.0",
+  "author": "Zxc9o",
+  "dll": "aimtest.dll",
+  "api": 1
+}
