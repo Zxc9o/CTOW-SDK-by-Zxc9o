@@ -14,7 +14,7 @@ set(IMGUI ${SDK_ROOT}/third_party/imgui)
 add_library(cotw_imgui STATIC ${IMGUI}/imgui.cpp ${IMGUI}/imgui_draw.cpp ${IMGUI}/imgui_tables.cpp ${IMGUI}/imgui_widgets.cpp)
 target_include_directories(cotw_imgui PUBLIC ${IMGUI} ${SDK_ROOT}/include)
 set_target_properties(cotw_imgui PROPERTIES POSITION_INDEPENDENT_CODE ON)
-foreach(m hello apitest)
+foreach(m hello apitest aimtest)
   add_library(${m} SHARED ${CMAKE_CURRENT_LIST_DIR}/${m}/${m}.cpp)
   target_link_libraries(${m} PRIVATE cotw_imgui)
   set_target_properties(${m} PROPERTIES PREFIX "" OUTPUT_NAME ${m}
