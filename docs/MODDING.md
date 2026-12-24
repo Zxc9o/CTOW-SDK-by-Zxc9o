@@ -90,6 +90,22 @@ when the reserve changes.
 `player_add_skill_points`, `player_add_perk_points`, `player_reset_skills`, `player_set_infinite_breath` (holding your
 breath no longer raises the heart rate, so it never runs out).
 
+**Aiming and ballistics (0.10.0, read only, any thread):** `camera_get_view` (directions, field of view with scope zoom,
+window size), `world_to_screen`, `weapon_get` (ids of the gun, ammo and scope, zero distance, zoom, muzzle speed, mass,
+drag, gravity ...), `shot_at` (the bullet at a distance: position, drop, drift, time, speed, energy), `shot_path` (one
+point every 1/30 s), `shot_to_screen` (the pixel for a drop mark), `equipment_name(id, buf, cap)`. The flight is the
+game's own: same steps, drag, gravity and zero, without wind and random spread. Check `host->size` before you use them:
+```c
+if (host->size < offsetof(CotwHost, equipment_name) + sizeof(void*)) return 1;  /* needs COTW SDK 0.10.0 */
+
+CotwWeapon w; CotwShotPoint p; float x, y;
+if (H->weapon_get(&w) == COTW_OK && w.ammo_id) {
+    H->shot_at(&w, 0, 0, 200.0f, &p);             /* 200 m out, as the gun is pointed now: p.drop metres low */
+    H->shot_to_screen(&w, 200.0f, &x, &y);        /* where the 200 m mark goes on the reticle */
+}
+```
+The first `weapon_get` only starts the updates (`COTW_ERR_UNAVAILABLE`): ask again next frame. See `examples/aimtest`.
+
 **World:** `world_get_time` / `world_set_time` (0..24), `world_get_time_speed` / `world_set_time_speed` (0 frozen,
 1 normal), `world_get_waypoint`, `world_set_waypoint`, `world_clear_waypoint`, `world_reveal_map`, `world_raycast`
 (game thread only).
@@ -111,19 +127,20 @@ files in the game folder win, as in the game. Paths are archive paths: no leadin
 your own thread. `adf_number(adf, size, "a.b[2].c", &out)` and `adf_count` read values from ADF files.
 
 ## Building
-- **mingw-w64** (Linux, WSL or MSYS2), from the DevKit folder (`hello` here, same for `apitest`):
+- **mingw-w64** (Linux, WSL or MSYS2), from the DevKit folder (`hello` here, same for the others):
   ```
   x86_64-w64-mingw32-g++ -std=c++17 -O2 -DNDEBUG -shared -o hello.dll examples/hello/hello.cpp \
     third_party/imgui/imgui.cpp third_party/imgui/imgui_draw.cpp third_party/imgui/imgui_tables.cpp \
     third_party/imgui/imgui_widgets.cpp -Iinclude -Ithird_party/imgui -static -static-libgcc -static-libstdc++ -s
   ```
-  The GitHub source also has `examples/build_examples.sh`, which builds both into `out/mods/<id>/`.
+  The GitHub source also has `examples/build_examples.sh`, which builds them into `out/mods/<id>/`.
 - **Visual Studio 2019+ (x64)**: `cmake -S examples -B build -A x64` then `cmake --build build --config Release` →
   `build/<id>/`. Build Release (a Debug build turns on ImGui asserts inside the game). The SDK itself is built with
   mingw-w64; MSVC-built mods compile, but have not been tried in game yet: please report how it goes.
 
 Copy the DLL and its `mod.json` to `<game>\cotwsdk_mods\<id>\`. The examples: `hello` (F8, a window with a toast
-button) and `apitest` (F6, a button for every game function; each call logs its result).
+button), `apitest` (F6, a button for the game functions; each call logs its result) and `aimtest` (weapon, zoom and bullet
+drop on screen, with drop marks on the reticle; it also compares the SDK's bullet math with the game's own in the log).
 
 ## Debugging
 Everything goes to `cotwsdk.log` in the game folder: mod loading, your `log` lines, the game check, hooks and errors.
