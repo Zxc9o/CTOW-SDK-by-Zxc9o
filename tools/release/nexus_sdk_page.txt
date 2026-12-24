@@ -21,7 +21,7 @@ Problems: please attach [b]cotwsdk.log[/b] from the game folder.
 [b]After game updates:[/b] every feature looks up its game code when the game starts. If an update changes that code, the feature switches itself off (F7 shows which) and the game keeps running until the SDK is updated.
 
 [size=4][b]For modders[/b][/size]
-Download the [b]DevKit[/b] (optional file): the API header, Dear ImGui 1.93.1, two example mods, a modding guide and build files for Visual Studio (CMake) and mingw-w64 (MSVC-built mods are not tested in game yet).
+Download the [b]DevKit[/b] (optional file): the API header, Dear ImGui 1.93.1, three example mods, a modding guide and build files for Visual Studio (CMake) and mingw-w64 (MSVC-built mods are not tested in game yet).
 [list]
 [*]Shared Dear ImGui overlay, hotkeys, mouse/keyboard capture, toasts
 [*]Byte-pattern scan and hooks (MinHook), run code on the game thread
@@ -29,6 +29,7 @@ Download the [b]DevKit[/b] (optional file): the API header, Dear ImGui 1.93.1, t
 [*]World: time and time speed, waypoint, reveal map, raycast
 [*]Every living animal in the reserve (no limit), with species, sex, weight, trophy score, health and fur name/rarity
 [*]Dogs: list with names and jobs, XP, send home, bring out
+[*]Aiming and ballistics (new in 0.10.0): weapon, ammo and scope ids with names, zero distance, zoom and field of view, bullet drop and full flight path (the game's own bullet math), drop marks on the reticle
 [*]Read the game's own data files (archives, containers, ADF values)
 [*]Solo / host / client check, so mods can keep advantage features out of other people's sessions
 [/list]
