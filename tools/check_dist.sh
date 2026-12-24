@@ -44,7 +44,7 @@ PY
 mkdir "$T/dk" && unzip -q "dist/COTW_SDK_DevKit_$V.zip" -d "$T/dk"
 DK="$T/dk/COTW_SDK_DevKit_$V"
 for f in include/cotwsdk.h third_party/imgui/imgui.h third_party/imgui/LICENSE.txt examples/hello/hello.cpp \
-         examples/apitest/apitest.cpp examples/CMakeLists.txt docs/MODDING.md LICENSE \
+         examples/apitest/apitest.cpp examples/aimtest/aimtest.cpp examples/CMakeLists.txt docs/MODDING.md LICENSE \
          README.md CHANGELOG.md THIRD_PARTY_NOTICES.txt; do has "$DK/$f"; done
 grep -q "Dear ImGui" "$DK/THIRD_PARTY_NOTICES.txt" || fail "DevKit notices"
 grep -qE "MinHook|miniz" "$DK/THIRD_PARTY_NOTICES.txt" && fail "DevKit notices list code that isn't in it"
@@ -60,7 +60,7 @@ set(CMAKE_RC_COMPILER x86_64-w64-mingw32-windres)
 EOF
 cmake -S "$DK/examples" -B "$T/cb" -DCMAKE_TOOLCHAIN_FILE="$T/mingw.cmake" -DCMAKE_BUILD_TYPE=Release >/dev/null || fail "cmake configure"
 cmake --build "$T/cb" -j2 >/dev/null || fail "cmake build"
-has "$T/cb/hello/hello.dll"; has "$T/cb/hello/mod.json"; has "$T/cb/apitest/apitest.dll"
+has "$T/cb/hello/hello.dll"; has "$T/cb/hello/mod.json"; has "$T/cb/apitest/apitest.dll"; has "$T/cb/aimtest/aimtest.dll"
 python3 - "$T/cb/hello/hello.dll" "$T/cb/apitest/apitest.dll" <<'PY'
 import sys, pefile
 for p in sys.argv[1:]:
