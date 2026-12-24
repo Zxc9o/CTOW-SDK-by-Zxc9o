@@ -16,7 +16,7 @@ done
 # miniz (C, inflate for the game's AAF containers)
 $CC -O2 -c -DMINIZ_NO_STDIO -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_TIME -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES third_party/miniz/miniz.c -o obj/miniz.o
 $CXX -std=c++17 -O2 -DNDEBUG -DHX_WITH_MAIN -shared -o out/winmm.dll \
-  src/dllmain.cpp src/main.cpp src/proxy/proxy.cpp src/core/log.cpp src/core/build_id.cpp src/core/game_exe.cpp src/core/modlist.cpp src/core/pattern.cpp src/core/input_state.cpp src/core/toast.cpp src/host/host.cpp src/game/resolve.cpp src/game/game_thread.cpp src/game/game_api.cpp src/game/animals.cpp src/core/animal_parse.cpp src/core/hash.cpp src/core/job_queue.cpp src/data/formats.cpp src/data/archive.cpp src/data/rtpc.cpp src/data/furs.cpp \
+  src/dllmain.cpp src/main.cpp src/proxy/proxy.cpp src/core/log.cpp src/core/build_id.cpp src/core/game_exe.cpp src/core/modlist.cpp src/core/pattern.cpp src/core/input_state.cpp src/core/toast.cpp src/host/host.cpp src/game/resolve.cpp src/game/game_thread.cpp src/game/game_api.cpp src/game/animals.cpp src/game/weapon.cpp src/core/animal_parse.cpp src/core/hash.cpp src/core/job_queue.cpp src/data/formats.cpp src/data/archive.cpp src/data/rtpc.cpp src/data/furs.cpp \
   src/overlay/dx11_hook.cpp src/overlay/overlay.cpp src/overlay/d3d_runtime.cpp src/overlay/game_input.cpp src/overlay/dinput_block.cpp src/overlay/dinput_filter.cpp \
   $IG/imgui.cpp $IG/imgui_draw.cpp $IG/imgui_tables.cpp $IG/imgui_widgets.cpp \
   $IG/backends/imgui_impl_dx11.cpp $IG/backends/imgui_impl_win32.cpp \

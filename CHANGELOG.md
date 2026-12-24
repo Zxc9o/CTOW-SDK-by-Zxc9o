@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+Everything here is read only. Mods built for 0.9.x keep working.
+- Added: camera view for aiming mods: `camera_get_view` (position, directions, field of view with scope zoom, window
+  size) and `world_to_screen`.
+- Added: `weapon_get`: the gun in your hands, its ammo and scope ids, current zero, zoom, and all bullet values.
+- Added: ballistics with the game's own flight model: `shot_at` (drop, time, speed, energy at a distance), `shot_path`
+  (the whole flight), `shot_to_screen` (drop marks on a reticle).
+- Added: `equipment_name`: item id to the game's item name.
+- Added: `aimtest` example.
+
 ## 0.9.1
 - Fixed: Unlimited Ammo on a double-barrel (and other guns that track loaded barrels): after a few shots the gun
   showed 2 shells but would not fire or reload. Now every shot works as normal and you reload, but the shells never

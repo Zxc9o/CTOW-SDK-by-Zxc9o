@@ -5,6 +5,9 @@ cd "$(dirname "$0")"
 B=/tmp/cotwsdk_tests; mkdir -p $B
 gcc -std=c99 -Wall -Werror -Iinclude tests/test_header.c -o $B/h && $B/h
 g++ -std=c++17 -Wall -Werror -x c++ -Iinclude tests/test_header.c -o $B/h2 && $B/h2
+g++ -std=c++17 -Wall -Werror tests/test_camera_math.cpp -Isrc -o $B/cm && $B/cm
+g++ -std=c++17 -Wall -Werror tests/test_weapon.cpp src/core/hash.cpp -Isrc -o $B/wp && $B/wp
+g++ -std=c++17 -O1 -Wall -Werror tests/bl_cli.cpp -Isrc -o $B/blcli && python3 tests/test_ballistics_emu.py $B/blcli
 g++ -std=c++17 tests/test_core.cpp src/core/log.cpp src/core/build_id.cpp -Isrc -o $B/core && $B/core
 g++ -std=c++17 -pthread tests/test_overlay_logic.cpp src/core/game_exe.cpp -Isrc -o $B/ol && $B/ol
 g++ -std=c++17 tests/test_dinput_filter.cpp src/overlay/dinput_filter.cpp -Isrc -o $B/di && $B/di

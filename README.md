@@ -2,7 +2,7 @@
 
 A mod loader and modding API for **theHunter: Call of the Wild** (PC, 64-bit, DirectX 11).
 It loads C/C++ mods (DLLs) from their own folder and gives them a shared in-game overlay (Dear ImGui) plus game
-functions: player, camera, world, time, waypoint, animals (the whole reserve), dogs and the game's own data files.
+functions: player, camera, weapon and ballistics, world, time, waypoint, animals (the whole reserve), dogs and the game's own data files.
 
 Mods built on it, like **HunterX** (https://www.nexusmods.com/thehuntercallofthewild/mods/1288), need it installed.
 
@@ -35,7 +35,7 @@ the feature turns itself off (the F7 "Game check" shows which) and the game keep
 Mods get a solo / host / client check from the SDK. Please keep advantage features off in other people's sessions.
 
 ## For modders
-Get the **COTW SDK DevKit** (header, ImGui, two example mods, build files) and read `docs/MODDING.md`.
+Get the **COTW SDK DevKit** (header, ImGui, three example mods, build files) and read `docs/MODDING.md`.
 Source: https://github.com/Zxc9o/CTOW-SDK-by-Zxc9o. License: MIT (see `LICENSE`); third-party code: `THIRD_PARTY_NOTICES.txt`.
 
 Tested game build: 3413561.
