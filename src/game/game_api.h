@@ -7,6 +7,14 @@ int hx_api_game_ok(const char* name);
 int hx_api_in_reserve();
 CotwSession hx_api_session_kind();
 int hx_api_camera_get(CotwVec3* pos, float vp[16]);
+int hx_api_camera_get_view(CotwCameraView* out);
+int hx_api_world_to_screen(const CotwVec3* world, float* x, float* y);
+int hx_api_weapon_get(CotwWeapon* out);
+int hx_api_shot_at(const CotwWeapon* w, const CotwVec3* from, const CotwVec3* dir, float distance, CotwShotPoint* out);
+int hx_api_shot_path(const CotwWeapon* w, const CotwVec3* from, const CotwVec3* dir, CotwShotPoint* out, int max, int* count);
+int hx_api_shot_to_screen(const CotwWeapon* w, float distance, float* x, float* y);
+int hx_api_equipment_name(uint32_t id, char* name, uint32_t cap);
+void hx_weapon_tick();  // game thread, every tick
 int hx_api_player_get_pos(CotwVec3* pos);
 int hx_api_player_teleport(const CotwVec3* p);
 int hx_api_player_teleport_ground(float x, float z);

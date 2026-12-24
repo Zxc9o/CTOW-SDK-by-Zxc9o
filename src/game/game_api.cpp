@@ -14,6 +14,8 @@
 #include "game/game_thread.h"
 #include "game/resolve.h"
 #include "MinHook.h"
+#include "game/camera_math.h"
+#include "overlay/overlay.h"
 
 namespace {
 
@@ -492,6 +494,47 @@ int hx_api_camera_get(CotwVec3* pos, float vp[16]) {
     return COTW_OK;
 }
 
+namespace {
+bool client_size(uint32_t* w, uint32_t* h) {
+    RECT r{};
+    HWND hw = hx_overlay_hwnd();
+    if (!hw || !GetClientRect(hw, &r) || r.right <= 0 || r.bottom <= 0) return false;
+    *w = (uint32_t)r.right; *h = (uint32_t)r.bottom;
+    return true;
+}
+}
+
+int hx_api_camera_get_view(CotwCameraView* out) {
+    if (!out) return COTW_ERR_ARGS;
+    NEED_SIG(SIG_CameraObject);
+    uintptr_t c = camera();
+    if (!c) return reserve_loaded() ? COTW_ERR_UNAVAILABLE : COTW_ERR_NOT_IN_RESERVE;
+    float pos[3], m[16];
+    CamDerived d{};
+    if (!rd(c + 0x84, pos) || !rd(c + 0x194, m) || !cm_derive(m, &d)) return COTW_ERR_UNAVAILABLE;
+    CotwCameraView v{};
+    v.pos = {pos[0], pos[1], pos[2]};
+    v.forward = {d.forward[0], d.forward[1], d.forward[2]};
+    v.right = {d.right[0], d.right[1], d.right[2]};
+    v.up = {d.up[0], d.up[1], d.up[2]};
+    v.vfov = d.vfov; v.hfov = d.hfov;
+    client_size(&v.screen_w, &v.screen_h);
+    *out = v;
+    return COTW_OK;
+}
+
+int hx_api_world_to_screen(const CotwVec3* world, float* x, float* y) {
+    if (!world || !x || !y) return COTW_ERR_ARGS;
+    NEED_SIG(SIG_CameraObject);
+    uintptr_t c = camera();
+    if (!c) return reserve_loaded() ? COTW_ERR_UNAVAILABLE : COTW_ERR_NOT_IN_RESERVE;
+    float pos[3], m[16];
+    uint32_t w = 0, h = 0;
+    if (!rd(c + 0x84, pos) || !rd(c + 0x194, m) || !client_size(&w, &h)) return COTW_ERR_UNAVAILABLE;
+    float p[3] = {world->x, world->y, world->z};
+    return cm_world_to_screen(m, pos, cm_relative(m, pos), p, (float)w, (float)h, x, y) ? COTW_OK : COTW_ERR_UNAVAILABLE;
+}
+
 int hx_api_player_get_pos(CotwVec3* pos) {
     if (!pos) return COTW_ERR_ARGS;
     NEED_RESERVE();
@@ -588,6 +631,7 @@ int hx_api_world_raycast(const CotwVec3* from, const CotwVec3* to, CotwVec3* hit
 
 // Every game tick: keep the perk multipliers at 0 while their switch is on (the game rewrites them on skill changes).
 void hx_api_game_tick() {
+    hx_weapon_tick();
     if (HxSwitch::Act a = g_ammo.step()) {  // KEEP: also a new character after a reserve load or respawn
         uintptr_t ch = player_char();
         auto fn = (AmmoLeafFn)gaddr(SIG_UnlimitedAmmoLeaf);
