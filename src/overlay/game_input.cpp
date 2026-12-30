@@ -34,6 +34,21 @@ static void clip_to_game_window() {
     real_clipcursor(&s);
 }
 
+static bool game_in_front() {
+    HWND h = hx_overlay_hwnd();
+    return h && GetForegroundWindow() == GetAncestor(h, GA_ROOT);
+}
+static HxMouseLock g_lock;
+static void apply_lock(bool menu, bool game_asked) {
+    if (!real_clipcursor) return;
+    switch (g_lock.update(menu, game_in_front(), game_asked)) {
+        case HxMouseLock::LOCK: clip_to_game_window(); break;
+        case HxMouseLock::RELEASE: real_clipcursor(nullptr); break;
+        default: break;
+    }
+}
+void hx_game_input_focus() { apply_lock(g_menu_open.load(), false); }
+
 static BOOL WINAPI g_GetCursorPos(LPPOINT p) {
     HxPt f;
     if (p && g_cursor_gate.game_get(f)) { p->x = f.x; p->y = f.y; return TRUE; }
@@ -44,7 +59,7 @@ static BOOL WINAPI g_SetCursorPos(int x, int y) {
     return n_setcursorpos(x, y);
 }
 static BOOL WINAPI g_ClipCursor(const RECT* r) {
-    if (g_menu_open.load()) { clip_to_game_window(); return TRUE; }
+    if (g_menu_open.load()) { apply_lock(true, true); return TRUE; }
     return n_clipcursor(r);
 }
 // The game can poll keys/buttons: while open it sees nothing held (F10 stays visible so menus can close).
@@ -158,11 +173,12 @@ void hx_game_input_menu(bool open) {
         POINT p{0, 0};
         GetCursorPos(&p);  // our own import: the real cursor
         g_cursor_gate.set_open(true, HxPt{p.x, p.y});
-        clip_to_game_window();
+        apply_lock(true, false);
     } else {
         // Put the real cursor back where the game thinks it is, THEN let the game read it: no camera snap.
         HxPt f = g_cursor_gate.frozen();
-        real_setcursorpos((int)f.x, (int)f.y);
+        if (game_in_front()) real_setcursorpos((int)f.x, (int)f.y);
+        apply_lock(false, false);
         g_cursor_gate.set_open(false, f);
     }
 }

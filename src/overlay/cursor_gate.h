@@ -32,3 +32,17 @@ private:
     std::atomic<bool> open_{false}, has_set_{false};
     std::atomic<long long> frozen_{0};
 };
+
+// When to lock the real mouse to the game window: while a menu is open and the game is in front.
+class HxMouseLock {
+public:
+    enum Act { NONE, LOCK, RELEASE };
+    // game_asked = the game just called ClipCursor itself (it does so often): lock again when it is our turn.
+    Act update(bool menu, bool in_front, bool game_asked = false) {
+        if (menu && in_front) return (!locked_.exchange(true) || game_asked) ? LOCK : NONE;
+        bool was = locked_.exchange(false);
+        return was && !in_front ? RELEASE : NONE;
+    }
+private:
+    std::atomic<bool> locked_{false};
+};

@@ -80,6 +80,8 @@ static LRESULT CALLBACK hk_wndproc(HWND h, UINT m, WPARAM w, LPARAM l) {
         for (auto& cb : cbs) cb.first(cb.second);
     }
 
+    if (m == WM_ACTIVATE || m == WM_SETFOCUS || m == WM_KILLFOCUS) hx_game_input_focus();
+
     if (g_menu_open.load() && g_io) {
         {
             std::lock_guard<hx_overlay_mutex> lk(g_mu);  // recursive: the handler can re-enter us (capture changes)
@@ -239,6 +241,7 @@ void hx_overlay_frame(IDXGISwapChain* sc) {
     }
     if (!is_game_chain(sc)) return;
 
+    hx_game_input_focus();
     bool open = g_menu_open.load();
     if (open != g_shown_open) {
         g_shown_open = open;
