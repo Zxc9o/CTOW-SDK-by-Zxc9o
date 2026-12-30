@@ -17,7 +17,8 @@ bool markers_ok(const uint8_t* r) { return at<uint32_t>(r, 0x118) == 7 && at<uin
 bool hx_parse_record(const uint8_t* r, size_t n, HxAnimalRaw& o) {
     if (!r || n < HX_RECORD_SIZE) return false;
     if (!markers_ok(r)) return false;                  // empty slot
-    if (at<uint64_t>(r, 0x20) != 0) return false;      // decorative flock bird
+    // birds that fly in flocks (+0x20 set): huntable ones have a herd and health, decorative ones don't
+    if (at<uint64_t>(r, 0x20) != 0 && (at<uint64_t>(r, 0x38) == 0 || !(at<float>(r, 0x17C) > 0))) return false;
     uint8_t state = r[0xE0];
     if (state >= 7 && state <= 9) return false;        // dead / harvested / removed
     uint32_t flags = at<uint32_t>(r, 0xD4);

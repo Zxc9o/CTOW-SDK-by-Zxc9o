@@ -15,7 +15,7 @@ struct HxAnimalRaw {
     float pos[3] = {0, 0, 0};
     float kg = 0, score = 0, hp = 0, hpmax = 0;
 };
-// false for empty slots (+0x118/+0x120 not 7/8), flock birds (+0x20 set), dead/harvested/removed (+0xE0 7/8/9),
+// false for empty slots (+0x118/+0x120 not 7/8), flock birds (+0x20 set) without herd or health, dead/harvested/removed (+0xE0 7/8/9),
 // removal pending (+0xD4 bit 0x200), no species, bad position.
 bool hx_parse_record(const uint8_t* rec, size_t n, HxAnimalRaw& out);
 // MSVC std::string (32 bytes: inline buffer or pointer, size +0x10, capacity +0x18). "" if unreadable/garbage.
