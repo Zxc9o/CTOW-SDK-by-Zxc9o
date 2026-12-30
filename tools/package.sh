@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 HX=${HUNTERX_DIR:-$(pwd)/../hunterx}   # the HunterX source folder
 V=$(sed -n 's/.*COTWSDK_VERSION "\(.*\)".*/\1/p' src/version.h)
 HV=$(sed -n 's/^#define HX_VERSION "\(.*\)"/\1/p' "$HX/hunterx.cpp" | head -1)   # the first one is the COTW build
+MINV=0.10.1   # the COTW SDK this HunterX asks for
 [ -n "$V" ] && [ -n "$HV" ] || { echo "version not found"; exit 1; }
 ./build.sh >/dev/null
 sh examples/build_examples.sh >/dev/null
@@ -43,7 +44,7 @@ cp "$HX/out/hunterx_cotw.dll" "$HX/mod_files_cotw/mod.json" "$H/"
 cp -r "$HX/mod_files/hx_assets" "$H/"
 cp tools/release/hunterx_README.txt "$H/README.txt"
 cp tools/release/hunterx_THIRD_PARTY_NOTICES.txt "$H/THIRD_PARTY_NOTICES.txt"
-sed -i "s/@HV@/$HV/g; s/@V@/$V/g" "$H/README.txt"
+sed -i "s/@HV@/$HV/g; s/@V@/$MINV/g" "$H/README.txt"
 (cd "$S/hunterx" && zip -qrX "../../HunterX-$HV-COTW.zip" .)
 
 # ---- public source ----

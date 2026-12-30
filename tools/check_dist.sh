@@ -79,7 +79,7 @@ for f in hunterx_cotw.dll mod.json README.txt THIRD_PARTY_NOTICES.txt hx_assets/
 HV=$(echo "$HZ" | sed 's/.*HunterX-\(.*\)-COTW.zip/\1/')
 grep -q "\"version\": \"$HV\"" "$T/hx/cotwsdk_mods/hunterx/mod.json" || fail "mod.json version != $HV"
 grep -q "\"dll\": \"hunterx_cotw.dll\"" "$T/hx/cotwsdk_mods/hunterx/mod.json" || fail "mod.json dll"
-grep -q "v$HV" "$T/hx/cotwsdk_mods/hunterx/README.txt" && grep -q "COTW SDK by Zxc9o $V" "$T/hx/cotwsdk_mods/hunterx/README.txt" || fail "HunterX README versions"
+grep -q "v$HV" "$T/hx/cotwsdk_mods/hunterx/README.txt" && grep -q "COTW SDK by Zxc9o 0.10.1" "$T/hx/cotwsdk_mods/hunterx/README.txt" || fail "HunterX README versions"
 grep -q '@[A-Z]*@' "$T/hx/cotwsdk_mods/hunterx/README.txt" && fail "README placeholder left"
 [ -e "$T/hx/cotwsdk_mods/hunterx/configs" ] && fail "HunterX zip has configs"
 grep -q QuasarUI "$T/hx/cotwsdk_mods/hunterx/THIRD_PARTY_NOTICES.txt" || fail "HunterX notices: TheHunterSDK header license"
