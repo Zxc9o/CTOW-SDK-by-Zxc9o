@@ -44,7 +44,11 @@ static void test_record() {
     auto nc = make_record(0x50000, 0x88 | 1 | 4, 1);  // bit 2 set, no character: not spawned
     assert(hx_parse_record(nc.data(), nc.size(), a) && !a.spawned);
     auto bird = make_record(0x50000, 1, 1); put<uint64_t>(bird, 0x20, 0x1234);
-    assert(!hx_parse_record(bird.data(), bird.size(), a));            // decorative flock bird
+    assert(!hx_parse_record(bird.data(), bird.size(), a));            // decorative flock bird: no group
+    put<uint64_t>(bird, 0x38, 0x5678);
+    assert(hx_parse_record(bird.data(), bird.size(), a));             // huntable duck/goose (log 2026-12-31: 796 mallards)
+    put<float>(bird, 0x17C, 0.f);
+    assert(!hx_parse_record(bird.data(), bird.size(), a));            // no health
     for (uint8_t st : {7, 8, 9}) { auto d = make_record(0x50000, 1, st); assert(!hx_parse_record(d.data(), d.size(), a)); }
     auto gone = make_record(0x50000, 1 | 0x200, 1);
     assert(!hx_parse_record(gone.data(), gone.size(), a));            // removal pending

@@ -43,6 +43,22 @@ static void test_game_exe() {
 // The game turns the camera from (GetCursorPos - where it last put the cursor with SetCursorPos).
 // While our menu is open the game must see a cursor that never moves, and must not move the real cursor.
 static void test_cursor_gate() {
+    // Mouse lock: held only while a menu is open AND the game window is in front; released exactly once.
+    {
+        HxMouseLock k;
+        assert(k.update(false, true) == HxMouseLock::NONE);       // no menu: never touched
+        assert(k.update(true, true) == HxMouseLock::LOCK);        // menu opens
+        assert(k.update(true, true) == HxMouseLock::NONE);        // every frame after: nothing to do
+        assert(k.update(true, true, true) == HxMouseLock::LOCK);  // the game asked for its own lock: ours again
+        assert(k.update(true, false, true) == HxMouseLock::RELEASE);  // alt-tab
+        assert(k.update(true, false, true) == HxMouseLock::NONE);     // the game keeps asking: other programs keep theirs
+        assert(k.update(true, true) == HxMouseLock::LOCK);        // back in the game
+        assert(k.update(true, false) == HxMouseLock::RELEASE);
+        assert(k.update(false, false) == HxMouseLock::NONE);      // menu closed while away
+        assert(k.update(true, true) == HxMouseLock::LOCK);
+        assert(k.update(false, true) == HxMouseLock::NONE);       // closed in the game: the game sets its own again
+        assert(k.update(true, true) == HxMouseLock::LOCK);
+    }
     HxCursorGate g;
     HxPt p;
     // closed: everything goes to the real functions
