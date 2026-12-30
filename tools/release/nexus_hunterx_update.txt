@@ -1,14 +1,14 @@
-[b]HunterX 0.2.8 - outline settings, dead animals and Chinese[/b]
+[b]HunterX 0.2.11 - Teleport fix, ducks and geese, Portuguese[/b]
 
 [b]Added[/b]
 [list]
-[*][b]Outline settings[/b]: the gear button on the Animals bar opens them: outline colour, glow strength, labels on/off.
-[*][b]Dead animals[/b]: animals you shot that are lying on the ground get their own outline colour, so you can find them.
-[*][b]Chinese (简体中文)[/b]: Settings > Language. Animal and ammo names stay English for now. 现在支持简体中文：设置 > 语言。
+[*]Menu language: Brazilian Portuguese (Settings > Language).
+[*]UI Scale goes as high as your screen allows (about 2.5x in 4K), for big TVs.
 [/list]
 [b]Fixed[/b]
 [list]
-[*]Outline could switch itself off while the reserve was still loading ("Outline is not available").
-[*]Unlimited Ammo on the double-barrel: showed 2 shells but wouldn't fire or reload (fixed in COTW SDK 0.9.1).
+[*]Teleport: getting stuck in the air when you teleported while jumping or flying.
+[*]Teleport: getting stuck in the air or under the ground when the map loads slowly. HunterX now waits until the ground is there.
+[*]Ducks and geese were missing from the Animals list.
 [/list]
-Update: install COTW SDK 0.9.1 first, then replace the cotwsdk_mods\hunterx folder with the one from this download (your settings and keys are kept if you only overwrite the files).
+Update: get COTW SDK 0.10.1 too, the teleport and duck fixes need it. Close the game, copy winmm.dll from the SDK into the game folder, then replace the cotwsdk_mods\hunterx folder with the one from this download (your settings and keys are kept if you only overwrite the files).
