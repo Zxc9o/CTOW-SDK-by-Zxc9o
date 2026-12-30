@@ -4,6 +4,7 @@
 // Verified offline by tools/sigtools.py check (run_tests.sh).
 HX_SIG(GameThreadPump, FN, "48 8B C4 55 56 57 41 54 41 55 41 56 41 57 48 81 EC 40 01 00 00 48 C7 44 24 48 FE FF FF FF", 0, 0, 0x773570)
 HX_SIG(TeleportPlayerImmediate, FN, "40 53 56 57 41 55 41 56 48 83 EC 20 48 8B 05 ?? ?? ?? ?? 33 FF 48 89 6C 24 50", 0, 0, 0x825280)
+HX_SIG(PlayerSetActive, FN, "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 41 0F B6 F0 0F B6 FA 48 8B D9 84 D2 75 10 48 8B 51 68", 0, 0, 0xa7d360)
 HX_SIG(WorldRaycast, FN, "48 8B C4 55 57 41 55 41 56 41 57 48 8D A8 08 FF FF FF 48 81 EC D0 01 00 00", 0, 0, 0x2267f0)
 HX_SIG(RaycastResultReset, FN, "40 53 48 83 EC 30 48 8B D9 48 8D 4C 24 40 E8 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ??", 0, 0, 0x24d030)
 HX_SIG(AddMoney, FN, "89 54 24 10 53 48 83 EC 20 C6 81 B9 EA 00 00 01 41 0F B6 D9 80 B9 B0 EA 00 00 00", 0, 0, 0xae3790)

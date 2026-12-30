@@ -343,6 +343,7 @@ void j_dog_out(Job* j) {
 
 // ---------- jobs (run on the game thread with a reserve loaded) ----------
 typedef void (*TeleportFn)(void*, const float*, uint64_t);   // TeleportPlayerImmediate(unused, xform[16], 0)
+typedef void (*SetActiveFn)(void*, uint8_t, uint8_t);          // PlayerSetActive(Player*, on, tell the character)
 typedef void (*CharBoolFn)(void*, uint8_t);                    // SetGodMode / CharSetFlyMode (Char*, bool)
 typedef void (*CharSetHealthFn)(void*, uint16_t, void*);       // +0x220 health, clamped to +0x1BA..+0x1B8 (max); r8 used when <= 0
 typedef void (*AddMoneyFn)(void*, uint32_t, uint8_t, uint8_t); // (PD, amount, reason 6 = console give, notify)
@@ -358,6 +359,15 @@ void j_teleport(Job* j) {
     float m[16];
     if (!rd(ch + 0x2264, m)) return;  // current body transform; translation row = +0x2294 (= player position)
     m[12] = j->f[0]; m[13] = j->f[1]; m[14] = j->f[2];
+    // A teleport in the middle of a jump leaves the player frozen in the air: the jump never ends and nothing moves the
+    // body any more. Fast travel switches the player off first, which ends the jump; the teleport switches them on again.
+    uintptr_t phys = rdv<uintptr_t>(ch + 0x1AD0), ctx = phys ? rdv<uintptr_t>(phys + 0xC8) : 0;
+    int state = ctx ? rdv<int32_t>(ctx + 0x20) : 0;   // 0 on the ground
+    uintptr_t off = gaddr(SIG_PlayerSetActive);
+    if (state != 0 && off) {
+        hx_log("COTWSDK: teleport in the air (state %d): character reset first", state);
+        ((SetActiveFn)off)((void*)(rdv<uintptr_t>(local_ctrl() + 0x160) - 0x10), 0, 1);
+    }
     ((TeleportFn)gaddr(SIG_TeleportPlayerImmediate))(nullptr, m, 0);
 }
 void j_teleport_ground(Job* j) {
