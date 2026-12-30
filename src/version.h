@@ -1,2 +1,2 @@
 #pragma once
-#define COTWSDK_VERSION "0.10.0"
+#define COTWSDK_VERSION "0.10.1"
